@@ -5,26 +5,24 @@ app.use(express.static('public'));
 
 const TARGET_WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb9QNvq9mrGjnXfJph1C";
 const SOCIABUZZ_DONATE_URL = "https://sociabuzz.com/haqimiestp/donate";
-const COOLDOWN_MS = 60 * 60 * 1000; 
+const COOLDOWN_MS = 60 * 60 * 1000; // 1 Jam
 
 const VALID_VIP_CODES = ["SUPPORTER2026", "HAQIMIVIP"];
 const ipTracker = new Map();
 
 app.post('/api/generate', async (req, res) => {
     const userIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    const { links, vipCode } = req.body;
+    const { link, startTime, endTime, vipCode } = req.body;
     const isSupporter = VALID_VIP_CODES.includes(vipCode);
 
-    if (!isSupporter && (!Array.isArray(links) || links.length < 2)) {
-        return res.status(400).json({
-            error: "Pengguna biasa mesti memasukkan minimum 2 pautan TikTok sekali gus."
-        });
+    if (!link) {
+        return res.status(400).json({ error: "Sila masukkan pautan TikTok." });
     }
 
+    // Semak had masa 1 jam
     if (!isSupporter && ipTracker.has(userIp)) {
         const lastUsed = ipTracker.get(userIp);
         const timePassed = Date.now() - lastUsed;
-
         if (timePassed < COOLDOWN_MS) {
             const minutesLeft = Math.ceil((COOLDOWN_MS - timePassed) / 60000);
             return res.status(429).json({
@@ -33,7 +31,10 @@ app.post('/api/generate', async (req, res) => {
         }
     }
 
-    console.log(`Memproses ${links.length} pautan untuk dihantar ke: ${TARGET_WHATSAPP_CHANNEL}`);
+    console.log(`Memproses video: ${link} dari ${startTime}s ke ${endTime}s`);
+    
+    // Simulasi proses penukaran dan penghantaran ke Channel
+    await new Promise(resolve => setTimeout(resolve, 3000));
 
     if (!isSupporter) {
         ipTracker.set(userIp, Date.now());
@@ -41,8 +42,8 @@ app.post('/api/generate', async (req, res) => {
 
     return res.json({
         success: true,
-        message: `Berjaya! ${links.length} pelekat audio sedang dihantar terus ke saluran WhatsApp anda.`
+        message: `Pelekat audio berjaya dihantar ke saluran WhatsApp!`
     });
 });
 
-app.listen(3000, () => console.log('Pelayan berjalan di http://localhost:3000'));
+app.listen(3000, () => console.log('Server aktif di port 3000'));
