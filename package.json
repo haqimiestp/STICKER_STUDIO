@@ -1,1 +1,9 @@
-
+{
+  "name": "wa-sticker-studio",
+  "version": "1.0.0",
+  "description": "Auto WA Sticker Studio dengan SociaBuzz Bypass",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
